@@ -553,3 +553,17 @@ ul{list-style:none}
 .msg.imgmsg{padding:4px;background:transparent;box-shadow:none}
 .msg.imgmsg img{display:block;width:200px;max-width:100%;border-radius:14px}
 .kplus{cursor:pointer;padding:8px 10px}
+
+/* ===== 채팅 상단 물품명 박스: 대여료 · 보증금 크게 ===== */
+.chat-item.big{flex-direction:column;align-items:stretch;gap:10px;padding:12px}
+.chat-item.big .ci-top{display:flex;gap:12px;align-items:center}
+.chat-item.big .ci-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.chat-item.big .ci-t b{font-size:16px;font-weight:800;line-height:1.3}
+.chat-item.big .ci-t span{font-size:12.5px;font-weight:700;color:var(--pri-d)}
+.ci-money{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ci-m{background:var(--pri-l);border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:2px}
+.ci-m small{font-size:11.5px;font-weight:600;color:var(--sub)}
+.ci-m b{font-size:19px;font-weight:800;color:var(--pri-d);letter-spacing:-.02em}
+.ci-m.dep{background:var(--bar-l)}
+.ci-m.dep b{color:#E8661D}
+.ci-wait{background:#EEF0FF;color:#4651C9;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600}
