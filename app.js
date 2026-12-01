@@ -4,12 +4,6 @@
 
   /* ---------- 유틸 ---------- */
   const $ = (s, r = document) => r.querySelector(s);
-  const esc/* 쉐어메이트 – 대여 · 물물교환 앱 (순수 JS, 의존성 없음 + 오픈뱅킹 간편송금) */
-(() => {
-  'use strict';
-
-  /* ---------- 유틸 ---------- */
-  const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const won = n => Number(n || 0).toLocaleString('ko-KR') + '원';
   const view = $('#view'), layer = $('#layer'), toastEl = $('#toast'), onbEl = $('#onb');
@@ -1854,7 +1848,4 @@
   if (!BE.enabled || BE.ready) enterApp(); else render();
   setInterval(() => checkDue(), 36e5);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDue(); });
-})(); = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const won = n => Number(n || 0).toLocaleString('ko-KR') + '원';
-  const view = $('#view'), layer = $('#layer'), toastEl = $('#toast'), onbEl = $('#onb');
-  const ORG_CODE = 'M202603077ㅋ
+})();
