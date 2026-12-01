@@ -4,6 +4,12 @@
 
   /* ---------- 유틸 ---------- */
   const $ = (s, r = document) => r.querySelector(s);
+  const esc/* 쉐어메이트 – 대여 · 물물교환 앱 (순수 JS, 의존성 없음 + 오픈뱅킹 간편송금) */
+(() => {
+  'use strict';
+
+  /* ---------- 유틸 ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const won = n => Number(n || 0).toLocaleString('ko-KR') + '원';
   const view = $('#view'), layer = $('#layer'), toastEl = $('#toast'), onbEl = $('#onb');
@@ -563,12 +569,27 @@
     const lending = S.rentals.some(x => x.itemId === it.id && x.role === 'lend' && x.state === 'active');
     return wrap(`${receipt ? (lending ? `<a class="btn pri" href="#/calendar">📅 캘린더 보기</a>` : `<button class="btn pri" data-act="cstart" data-id="${it.id}" data-rid="${esc(id)}">대여 시작</button>`) : ''}<button class="btn ${receipt ? 'line' : 'pri'}" data-act="cdone" data-id="${it.id}" data-rid="${esc(id)}">거래완료</button>`);
   }
+  /* 채팅 상단 물품명 박스: 대여 기간 · 대여료 · 보증금을 크게 함께 보여줘요 */
+  function chatItemBox(it, rm, msgs) {
+    const id = it ? it.id : rm.itemId, title = it ? it.title : rm.itemTitle;
+    const bg = it ? it.bg : rm.itemBg, th = it ? thumbIn(it) : rm.itemEmoji;
+    let sub = '', money = '';
+    if (it && it.type === 'rent') {
+      sub = isReq(it) ? `대여 요청 · 희망 ${it.term}${it.unit}` : `대여 신청 · ${it.term}${it.unit}`;
+      let fee, dep;
+      if (isReq(it)) { const pr = msgs && proposalOf(msgs); if (pr) { fee = numOf(pr['대여료']); dep = numOf(pr['보증금']); sub += ' · 제안 조건'; } }
+      else { fee = it.price || 0; dep = it.deposit || 0; }
+      money = fee === undefined
+        ? `<div class="ci-wait">대여료·보증금은 빌려주는 분이 제안해요</div>`
+        : `<div class="ci-money"><div class="ci-m"><small>대여료</small><b>${won(fee)}</b></div><div class="ci-m dep"><small>보증금</small><b>${dep ? won(dep) : '없음'}</b></div></div>`;
+    } else if (it) sub = '교환 · ' + esc(it.wish);
+    return `<a class="chat-item big" href="#/item/${id}"><div class="ci-top"><div class="thumb" style="background:${bg}">${th}</div><div class="ci-t"><b>${esc(title)}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>${money}</a>`;
+  }
   function Chat(id) {
     const it = byId(id); if (!it) return `<div class="screen">${topbar()}${empty('🫥', '대화방을 찾을 수 없어요.')}</div>`;
     const th = S.chats[id] || { msgs: [], ts: Date.now() }, blocked = S.blocked.includes(it.seller);
-    const sub = it.type === 'rent' ? (isReq(it) ? '대여 요청 · 희망 ' + it.term + it.unit : won(it.price) + ' / ' + it.term + it.unit) : '교환 · ' + esc(it.wish);
     return `<div class="screen">${topbar({ title: it.seller, right: homeBtn + (isMine(it) ? '' : `<button class="ib" data-act="more" data-id="${it.id}" aria-label="더보기">${I('more')}</button>`) })}
-    <a class="chat-item" href="#/item/${it.id}"><div class="thumb" style="background:${it.bg}">${thumbIn(it)}</div><div style="flex:1"><b>${esc(it.title)}</b><br><span style="color:var(--pri-d);font-weight:700">${sub}</span></div></a>
+    ${chatItemBox(it, null, th.msgs)}
     <div class="content" id="msgbox"><div class="msgs">${th.msgs.map(msgHtml).join('')}</div></div>
     ${blocked ? `<div class="blockedbar">차단한 회원이에요. <a href="#/my/blocked">차단 관리</a>에서 해제할 수 있어요.</div>` : `
     <div class="quick">${['아직 가능한가요?', '거래 장소 어디가 좋을까요?', '가격 조정 가능할까요?'].map(t => `<button data-act="quick" data-id="${id}" data-t="${t}">${t}</button>`).join('')}</div>
@@ -800,7 +821,7 @@
     if (!rm) return `<div class="screen">${topbar()}${empty('🫥', '대화방을 찾을 수 없어요.')}</div>`;
     const name = (rm.names && rm.names[BE.partner(rm, BE.user.uid)]) || '상대방', it = byId(rm.itemId);
     return `<div class="screen">${topbar({ title: name, right: homeBtn + (it && !isMine(it) ? `<button class="ib" data-act="more" data-id="${it.id}" aria-label="더보기">${I('more')}</button>` : '') })}
-    <a class="chat-item" href="#/item/${rm.itemId}"><div class="thumb" style="background:${rm.itemBg}">${rm.itemEmoji}</div><div style="flex:1"><b>${esc(rm.itemTitle)}</b></div></a>
+    ${chatItemBox(it, rm, roomMsgs)}
     <div class="content" id="msgbox"><div class="msgs"></div></div>
     <div id="chatbar"></div>
     <form class="composer" data-form="rchat" data-id="${id}">
@@ -1833,4 +1854,7 @@
   if (!BE.enabled || BE.ready) enterApp(); else render();
   setInterval(() => checkDue(), 36e5);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDue(); });
-})();
+})(); = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const won = n => Number(n || 0).toLocaleString('ko-KR') + '원';
+  const view = $('#view'), layer = $('#layer'), toastEl = $('#toast'), onbEl = $('#onb');
+  const ORG_CODE = 'M202603077ㅋ
